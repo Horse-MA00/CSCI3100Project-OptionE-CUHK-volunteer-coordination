@@ -1,0 +1,176 @@
+.v-page { min-width: 0; color: var(--ink); }
+.v-page [hidden] { display: none !important; }
+.v-page .page-heading, .v-page h3 { overflow-wrap: anywhere; }
+.v-page .button { white-space: normal; }
+.v-page > .page-heading { margin: 0 0 1.1rem; }
+.v-discover-layout { display: grid; gap: 1rem; }
+
+.v-hero { position: relative; overflow: hidden; padding: clamp(1.7rem, 3.3vw, 3rem) clamp(1.3rem, 4vw, 3.5rem) 3.65rem; background: var(--brand-strong); color: white; border-radius: .75rem; }
+.v-hero h1 { position: relative; z-index: 1; font-size: clamp(2.5rem, 5vw, 4.3rem); line-height: 1; letter-spacing: -.06em; }
+.v-hero p { position: relative; z-index: 1; margin: .8rem 0 0; line-height: 1.5; color: var(--brand-soft); }
+.v-hero::after { content: ""; position: absolute; width: 10rem; height: 10rem; right: 5%; bottom: -6.5rem; border: 1.45rem solid var(--brand-bright); transform: rotate(24deg); pointer-events: none; }
+.v-filters, .v-detail-intro, .v-page > section, .v-discover-layout > section {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+
+.v-filters {
+  --filter-control-height: 3rem;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  position: relative;
+  gap: .7rem 1.25rem;
+  margin: -1.8rem clamp(.65rem, 3vw, 2.5rem) .8rem;
+  padding: 1.15rem clamp(1rem, 2.5vw, 1.8rem) 1.35rem;
+  box-shadow: 0 .35rem 1.5rem rgb(13 47 75 / 7%);
+}
+.v-filters h2 { width: 100%; margin: 0; font-size: 1rem; }
+.v-filters .field { flex: 1 1 12rem; max-width: 34rem; min-width: 0; }
+.v-filters .field:nth-of-type(2) { flex-basis: 9.5rem; max-width: 21rem; }
+.v-filters .field > span { font-size: .8rem; }
+.v-filters input, .v-filters select { min-width: 0; }
+.v-filters :is(select, input[type="date"], button[type="submit"]) { block-size: var(--filter-control-height); margin: 0; }
+/* The macOS select's native chrome can clamp its height. Keep the native picker. */
+.v-filters select { appearance: none; padding-inline-end: 2.25rem; }
+.v-filters .field:has(select) { position: relative; }
+.v-filters .field:has(select)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(var(--filter-control-height) / 2 - .1rem);
+  width: .4rem;
+  height: .4rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.v-clear, .v-back { color: var(--brand-strong); font-weight: 600; font-size: .85rem; }
+.v-clear { align-self: end; padding-block: .7rem; }
+
+.v-section-head, .v-section-head > div { display: flex; align-items: center; flex-wrap: wrap; }
+.v-section-head { justify-content: space-between; gap: .45rem 1rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--line); }
+.v-section-head > div { gap: .55rem; }
+.v-section-head h2 { margin: 0; font-size: 1.07rem; }
+.v-section-head small { color: var(--muted); font-size: .76rem; }
+.v-results-count { color: var(--brand-strong); background: var(--brand-soft); border-radius: 1rem; padding: .14rem .48rem; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.v-activity-grid, .v-shift-list, .v-schedule-list { display: grid; }
+.v-discover-layout > section { border: 0; background: transparent; }
+.v-discover .v-section-head { padding: .6rem 0 .95rem; border: 0; }
+.v-discover .v-section-head h2 { font-size: 1.4rem; }
+.v-activity-grid { gap: .85rem; }
+
+.v-activity-card {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) minmax(8rem, auto);
+  background: white; border: 1px solid var(--line); border-left: 4px solid var(--brand-bright); border-radius: .5rem;
+  align-items: start;
+  gap: 1.2rem;
+  padding: 1.06rem 1.1rem;
+  position: relative;
+}
+.v-activity-card + .v-activity-card, .v-shift-row + .v-shift-row, .v-schedule-row + .v-schedule-row { border-top: 1px solid var(--line); }
+
+.v-activity-card:focus-within { outline: 2px solid var(--brand); outline-offset: -2px; }
+.v-card-date { text-align: center; min-width: 0; }
+.v-calendar-tab { display: grid; gap: .12rem; color: var(--brand-strong); }
+.v-date-month { font-size: .68rem; font-weight: 650; letter-spacing: .035em; text-transform: uppercase; }
+.v-date-number { font-size: 2.35rem; line-height: 1; font-weight: 600; letter-spacing: -.055em; }
+.v-date-weekday, .v-stamp-label { color: var(--muted); font-size: .71rem; }
+.v-stamp-label { display: block; margin-top: .2rem; }
+.v-no-date { align-self: center; background: var(--surface-muted); border-radius: .4rem; color: var(--muted); font-size: .72rem; padding: .4rem; }
+.v-card-body { align-self: center; min-width: 0; }
+.v-society { margin: 0; color: var(--muted); font-size: .77rem; font-weight: 550; overflow-wrap: anywhere; }
+.v-card-body h3, .v-schedule-info h3 { margin: .2rem 0; font-size: 1.08rem; }
+.v-card-link, .v-schedule-info h3 a { color: var(--brand-strong); }
+.v-card-link { text-decoration: none; }
+.v-card-link::after { content: ""; position: absolute; inset: 0; }
+.v-card-link:focus-visible { outline: 0; text-decoration: underline; }
+.v-card-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: .26rem 0 0;
+  color: var(--muted);
+  font-size: .87rem;
+}
+.v-card-footer { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: .12rem; padding-left: 1.25rem; border-left: 1px dashed #bfced8; color: var(--muted); font-size: .8rem; }
+.v-card-footer strong { color: var(--brand-strong); font-size: .97rem; }
+.v-card-action { margin-top: .45rem; color: var(--brand-strong); font-weight: 650; }
+.v-back { display: inline-flex; margin: 0 0 .85rem; }
+.v-detail-intro { margin-bottom: 1rem; padding: 1.1rem 1.22rem; }
+.v-details-society { color: var(--brand-strong); }
+.v-detail-intro .page-heading { margin: .23rem 0 0; }
+.v-description { white-space: pre-line; overflow-wrap: anywhere; max-width: 65ch; margin: .48rem 0 0; font-size: .91rem; }
+.v-shift-row, .v-schedule-row { display: grid; align-items: center; gap: .75rem 1rem; padding: .95rem 1.1rem; }
+.v-shift-row { grid-template-columns: minmax(8rem, 1.2fr) minmax(8rem, 1fr) minmax(9rem, 1fr); }
+.v-shift-time h3 { margin: 0; font-size: .94rem; }
+.v-shift-time p, .v-schedule-date span { display: block; margin: .22rem 0 0; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.v-shift-capacity, .v-schedule-status { display: grid; gap: .2rem; font-size: .85rem; }
+.v-shift-capacity span, .v-schedule-status small { color: var(--muted); font-size: .76rem; }
+.v-shift-action { display: grid; justify-items: end; gap: .35rem; }
+.v-page .v-status { display: inline-flex; width: fit-content; padding: .2rem .56rem; border-radius: 1rem; background: var(--surface-muted); color: var(--muted); font-size: .75rem; }
+.v-page .v-status-confirmed { background: var(--brand-soft); color: var(--brand-strong); }
+.v-page .v-status-waitlisted { background: #fff1e6; color: var(--accent); }
+.v-booking { min-width: 0; }
+.v-shift-action .v-booking, .v-schedule-row > .v-booking { text-align: end; }
+.v-booking-error { margin: .4rem 0 0; font-size: .84rem; font-weight: 600; overflow-wrap: anywhere; }
+.v-booking-error:empty { display: none; }
+.v-confirm p { margin: 0 0 .4rem; font-size: .82rem; }
+.v-confirm-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .3rem; }
+
+.v-schedule-filters { display: inline-flex; flex-wrap: wrap; gap: .2rem; margin: 0 0 1rem; padding: .25rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.v-schedule-filters button { cursor: pointer; min-height: 2.3rem; border: 0; border-radius: .32rem; background: transparent; color: var(--muted); padding: .45rem .78rem; font: inherit; font-weight: 580; font-size: .82rem; }
+.v-schedule-filters [aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-strong); }
+.v-schedule-row { grid-template-columns: minmax(7rem, .95fr) minmax(9rem, 1.5fr) minmax(5rem, .6fr) minmax(9rem, 1fr); }
+.v-schedule-date { min-width: 0; color: var(--ink); font-size: .86rem; font-weight: 600; }
+.v-schedule-date span { font-weight: 400; }
+.v-schedule-info h3 { font-size: 1rem; }
+.v-schedule-info h3 a { text-decoration-thickness: 1px; }
+.v-page .empty-state h3 { color: var(--ink); font-size: 1.05rem; margin: 0 0 .38rem; }
+.v-page .empty-state p { font-size: .9rem; margin-bottom: .78rem; }
+
+@media (hover: hover) {
+  .v-activity-card:hover, .v-schedule-filters button:hover { background: var(--surface-muted); }
+  .v-activity-card:hover .v-card-link { text-decoration: underline; }
+  .v-schedule-filters [aria-pressed="true"]:hover { background: var(--brand-soft); }
+}
+
+@media (max-width: 70rem) {
+  .v-schedule-row { grid-template-columns: minmax(6rem, .85fr) minmax(8rem, 1.25fr) minmax(4rem, .5fr) auto; }
+}
+
+@media (max-width: 45rem) {
+  .v-activity-card { grid-template-columns: 4rem minmax(0, 1fr); gap: .65rem 1rem; }
+  .v-card-footer { grid-column: 2; flex-direction: row; justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: .32rem .7rem; padding: .4rem 0 0; border: 0; }
+  .v-card-action { margin: 0; }
+  .v-hero::after { right: -5rem; }
+
+  .v-filters { gap: .65rem; }
+  .v-shift-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .v-shift-action { grid-column: 1 / -1; justify-items: start; }
+  .v-schedule-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .v-schedule-info { grid-row: 1; grid-column: 1; }
+  .v-schedule-status { grid-row: 1; grid-column: 2; }
+  .v-schedule-row > .v-booking { align-self: end; }
+  .v-shift-action .v-booking { text-align: start; }
+  .v-confirm-actions { justify-content: start; }
+}
+
+@media (max-width: 31rem) {
+  .v-filters { display: grid; grid-template-columns: minmax(0, 1fr); padding: .82rem; }
+  .v-filters .field, .v-filters .field:nth-of-type(2) { max-width: none; }
+  .v-filters .button, .v-clear { justify-self: start; }
+  .v-section-head { padding: .77rem .85rem; }
+  .v-activity-card { grid-template-columns: 3.9rem minmax(0, 1fr); gap: .75rem; padding: .88rem; }
+  .v-date-month { font-size: .58rem; }
+  .v-shift-row, .v-schedule-row { grid-template-columns: minmax(0, 1fr); padding: .85rem; }
+  .v-schedule-status { grid-row: auto; grid-column: 1; }
+  .v-schedule-row > .v-booking { text-align: start; }
+  .v-schedule-filters button { padding-inline: .56rem; }
+}

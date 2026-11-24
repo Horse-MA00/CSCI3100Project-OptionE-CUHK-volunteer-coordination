@@ -1,0 +1,10 @@
+{
+  "name": "volunteer-coordination-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "sh run.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

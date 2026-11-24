@@ -1,0 +1,22 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  charset: utf8mb4
+  collation: utf8mb4_0900_ai_ci
+  host: <%= ENV.fetch("MYSQL_HOST", "127.0.0.1") %>
+  port: <%= Integer(ENV.fetch("MYSQL_PORT", "3306")) %>
+  username: <%= ENV.fetch("MYSQL_USER", "volunteer") %>
+  password: <%= ENV["MYSQL_PASSWORD"].to_s.to_json %>
+  pool: <%= Integer(ENV.fetch("RAILS_MAX_THREADS", "8")) %>
+
+development:
+  <<: *default
+  database: volunteer_development
+
+test:
+  <<: *default
+  database: volunteer_test
+
+production:
+  <<: *default
+  database: volunteer_production

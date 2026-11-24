@@ -1,0 +1,12 @@
+/.bundle/
+/vendor/bundle/
+/log/
+/tmp/
+/coverage/
+/.env
+/config/master.key
+/config/credentials/*.key
+.DS_Store
+
+# Local implementation notes
+/[Aa][Gg][Ee][Nn][Tt].[Mm][Dd]

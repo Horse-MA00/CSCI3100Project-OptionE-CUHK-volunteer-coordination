@@ -1,0 +1,17 @@
+require_relative "boot"
+require "rails"
+require "active_model/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_view/railtie"
+
+Bundler.require(*Rails.groups)
+
+module VolunteerCoordination
+  class Application < Rails::Application
+    config.load_defaults 8.1
+    config.time_zone = "Asia/Hong_Kong"
+    config.session_store :cookie_store, key: "_volunteer_coordination", same_site: :lax, httponly: true
+    config.filter_parameters += %i[password password_confirmation csrf_token]
+  end
+end

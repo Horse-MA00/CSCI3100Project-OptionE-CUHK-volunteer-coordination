@@ -3,7 +3,6 @@
   color: var(--ink);
   padding-bottom: 1.5rem;
 }
-.org-wrap [hidden] { display: none !important; }
 .org-heading, .org-section-heading {
   display: flex;
   align-items: center;
@@ -68,7 +67,7 @@
 }
 .org-activity-stats strong { color: var(--ink); font-weight: 650; }
 .org-wrap .empty-state { margin: 0; padding: 1.25rem; }
-.org-back { display: inline-block; margin-bottom: .8rem; color: var(--brand); font-size: .86rem; font-weight: 600; }
+.org-back { margin-bottom: .85rem; }
 .org-overview { max-width: 100%; padding: clamp(1rem, 2vw, 1.4rem); margin-bottom: 1.35rem; }
 .org-activity-heading .eyebrow { margin: 0 0 .4rem; }
 .org-activity-heading .org-description { margin: .5rem 0 0; white-space: pre-line; font-size: .93rem; }

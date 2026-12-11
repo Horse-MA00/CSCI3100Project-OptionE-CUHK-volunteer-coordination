@@ -1,7 +1,3 @@
-.v-calendar {
-  min-width: 0;
-  color: var(--ink);
-}
 .cal-heading, .cal-toolbar, .cal-month-actions, .cal-legend, .cal-legend-item {
   display: flex;
   align-items: center;

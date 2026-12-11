@@ -1,5 +1,6 @@
 import { renderVolunteer } from "./volunteer.js";
 import { renderOrganizer } from "./organizer.js";
+import { backIcon } from "./navigation-ui.js";
 
 const main = document.querySelector("main");
 const nav = document.querySelector("#account-nav");
@@ -72,7 +73,6 @@ function replaceRoute(route) {
 function updateNavigation(section) {
   document.body.classList.toggle("in-workspace", Boolean(user));
   nav.hidden = !user;
-  document.body.dataset.portal = !user ? "guest" : isOrganizer(user) ? "organizer" : "volunteer";
   document.querySelector(".masthead .brand").href = "#" + (user ? home() : "signin");
   if (!user) {
     nav.replaceChildren();
@@ -199,7 +199,8 @@ async function renderPage() {
         replaceRoute(raw);
       }
       updateNavigation(segments[0] === "manage" && segments[1] === "new" ? "manage/new" : segments[0]);
-      const { societies } = await api("/api/societies");
+      const needsSocieties = ["discover", "manage"].includes(segments[0]);
+      const { societies } = needsSocieties ? await api("/api/societies") : { societies: [] };
       if (id !== generation) return;
       const ctx = { root, user, societies, api, go, notify, esc, query: new URLSearchParams(search),
         refresh: renderPage, active: () => id === generation,
@@ -231,7 +232,7 @@ async function renderPage() {
   } catch (error) {
     if (id !== generation) return;
     root.className = "workspace";
-    root.innerHTML = '<section class="panel error-view"><h1>Unable to open this page</h1><p role="alert">' + esc(error.message) + '</p><div class="actions"><button class="button primary" type="button">Try again</button><a class="button secondary" href="#' + (user ? home() : "signin") + '">Return to home</a></div></section>';
+    root.innerHTML = '<section class="panel error-view"><h1>Unable to open this page</h1><p role="alert">' + esc(error.message) + '</p><div class="actions"><button class="button primary" type="button">Try again</button><a class="button back-control" href="#' + (user ? home() : "signin") + '" aria-label="Return to home" title="Return to home">' + backIcon + '</a></div></section>';
     root.querySelector("button").onclick = renderPage;
     main.replaceChildren(root);
   } finally {

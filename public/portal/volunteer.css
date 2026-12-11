@@ -1,5 +1,4 @@
 .v-page { min-width: 0; color: var(--ink); }
-.v-page [hidden] { display: none !important; }
 .v-page .page-heading, .v-page h3 { overflow-wrap: anywhere; }
 .v-page .button { white-space: normal; }
 .v-page > .page-heading { margin: 0 0 1.1rem; }
@@ -48,7 +47,7 @@
   transform: rotate(45deg);
   pointer-events: none;
 }
-.v-clear, .v-back { color: var(--brand-strong); font-weight: 600; font-size: .85rem; }
+.v-clear { color: var(--brand-strong); font-weight: 600; font-size: .85rem; }
 .v-clear { align-self: end; padding-block: .7rem; }
 
 .v-section-head, .v-section-head > div { display: flex; align-items: center; flex-wrap: wrap; }
@@ -102,7 +101,7 @@
 .v-card-footer { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: .12rem; padding-left: 1.25rem; border-left: 1px dashed #bfced8; color: var(--muted); font-size: .8rem; }
 .v-card-footer strong { color: var(--brand-strong); font-size: .97rem; }
 .v-card-action { margin-top: .45rem; color: var(--brand-strong); font-weight: 650; }
-.v-back { display: inline-flex; margin: 0 0 .85rem; }
+.v-back { margin: 0 0 .85rem; }
 .v-detail-intro { margin-bottom: 1rem; padding: 1.1rem 1.22rem; }
 .v-details-society { color: var(--brand-strong); }
 .v-detail-intro .page-heading { margin: .23rem 0 0; }

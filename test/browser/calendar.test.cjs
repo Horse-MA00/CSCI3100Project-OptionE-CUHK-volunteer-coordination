@@ -33,13 +33,24 @@ test('volunteer calendar shows Hong Kong dates, eligible vacancies and actual bo
       viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
       timezoneId: 'America/Los_Angeles'
     });
-    for (const page of [manager, otherVolunteer, volunteer]) page.setDefaultTimeout(8000);
+    const societyRequests = new Set();
+    for (const page of [manager, otherVolunteer, volunteer]) {
+      page.setDefaultTimeout(8000);
+      page.on('request', request => {
+        if (new URL(request.url()).pathname === '/api/societies') {
+          societyRequests.add(new URL(page.url()).hash.split('?')[0]);
+        }
+      });
+    }
     const tag = randomUUID().slice(0, 8);
     await Promise.all([
       signin(manager, firstOrganizer),
       signup(otherVolunteer, `Sam ${tag}`, `calendar-sam-${tag}@example.test`),
       signup(volunteer, `Lee ${tag}`, `calendar-lee-${tag}@example.test`)
     ]);
+    for (const route of ['#discover', '#manage']) {
+      assert.ok(societyRequests.has(route), `The society list was requested on ${route}`);
+    }
     const { today, first, previous } = hongKongDates();
     const titles = {
       morning: `Early shift ${tag}`,
@@ -52,6 +63,7 @@ test('volunteer calendar shows Hong Kong dates, eligible vacancies and actual bo
       return publish(manager, title, firstOrganizer.society, first, 1, { start, end });
     }
     await createShift(titles.morning, `${first}T00:15`, `${first}T01:15`);
+    assert.ok(societyRequests.has('#manage/new'), 'The publish form requested the society list');
     await createShift(titles.overnight, `${previous}T23:30`, `${first}T00:45`);
     const fullId = await createShift(titles.full, `${first}T10:00`, `${first}T11:00`);
     await createShift(titles.midnight, `${previous}T22:00`, `${first}T00:00`);
@@ -114,6 +126,8 @@ test('volunteer calendar shows Hong Kong dates, eligible vacancies and actual bo
     await button(otherVolunteer, 'Cancel registration').click();
     await button(otherVolunteer, 'Confirm cancellation').click();
     await text(otherVolunteer, 'Your registration has been cancelled.').waitFor();
+    await otherVolunteer.getByRole('link', { name: 'My schedule', exact: true }).click();
+    await text(entry(otherVolunteer, titles.full), 'Cancelled').waitFor();
     await volunteer.reload();
     await text(full, 'Confirmed').waitFor();
     const firstDay = volunteer.locator(`button[data-date="${first}"]`);
@@ -128,6 +142,10 @@ test('volunteer calendar shows Hong Kong dates, eligible vacancies and actual bo
     await button(volunteer, 'Today').click();
     await volunteer.waitForURL(url => url.hash === '#calendar' || new URLSearchParams(url.hash.split('?')[1]).get('date') === today);
     await volunteer.locator(`button[data-date="${today}"]`).waitFor();
+    const redundantRequests = [...societyRequests].filter(route =>
+      route.startsWith('#activity/') || route === '#schedule' || route === '#calendar'
+    );
+    assert.deepEqual(redundantRequests, [], 'Detail, schedule and calendar stay independent of the society list');
   } finally {
     await browser.close();
   }

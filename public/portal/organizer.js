@@ -1,3 +1,5 @@
+import { backIcon } from './navigation-ui.js';
+
 // All displayed and submitted shift times use Hong Kong time, independent of the browser's zone.
 const zone = "Asia/Hong_Kong";
 const longDate = new Intl.DateTimeFormat("en-GB", {
@@ -62,13 +64,16 @@ function societyQuery(ctx) {
 }
 
 function manageLink(ctx) {
-  return `<a class="org-back" href="#manage${societyQuery(ctx)}">Manage activities</a>`;
+  return `<a class="button back-control org-back" href="#manage${societyQuery(ctx)}" aria-label="Manage activities" title="Back to manage activities">${backIcon}</a>`;
 }
 
 function noAccess(ctx) {
+  const canManage = managedSocieties(ctx).length > 0;
+  const route = canManage ? 'manage' : 'discover';
+  const label = canManage ? 'Manage activities' : 'Browse activities';
   ctx.root.innerHTML = `<div class="org-wrap"><h1 class="page-heading">Organizer access required</h1>
     <p class="page-intro">You can manage activities for societies where you are an organizer.</p>
-    ${managedSocieties(ctx).length ? '<a class="button secondary" href="#manage">Manage activities</a>' : '<a class="button secondary" href="#discover">Browse activities</a>'}</div>`;
+    <a class="button back-control" href="#${route}" aria-label="${label}" title="${label}">${backIcon}</a></div>`;
 }
 
 function managedSocieties(ctx) {
@@ -365,7 +370,7 @@ async function activityPage(ctx, societies, id, page) {
   if (!societies.some(s => String(s.id) === String(activity.society_id))) return noAccess(ctx);
   if (page === "registrations") return activityRegistrations(ctx, activity);
   const e = ctx.esc;
-  ctx.root.innerHTML = `<div class="org-wrap" data-activity>${manageLink(ctx)}
+  ctx.root.innerHTML = `<div class="org-wrap">${manageLink(ctx)}
     <div class="org-overview"><div class="org-activity-heading"><p class="eyebrow">${e(activity.society.name)}</p>
       <h1 class="page-heading" data-title>${e(activity.title)}</h1>
       <p class="page-intro org-description" data-description ${activity.description ? "" : "hidden"}>${e(activity.description || "")}</p>

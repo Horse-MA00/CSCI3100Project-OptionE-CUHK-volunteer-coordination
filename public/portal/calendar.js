@@ -1,4 +1,5 @@
 import { bindBookingControls, bookingControls, dayKey, shiftDates } from './shift-ui.js';
+import { backIcon } from './navigation-ui.js';
 
 // Calendar navigation uses civil dates. UTC arithmetic keeps the browser's own zone out of the grid.
 const utcFormat = options => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options });
@@ -123,7 +124,7 @@ export async function renderCalendar(ctx) {
       <div class="cal-legend"><span class="cal-legend-item is-mine"><span class="cal-mark"></span>My registrations</span>
         <span class="cal-legend-item is-open"><span class="cal-mark"></span>Available to join</span></div></section>
       <section class="cal-agenda panel" aria-labelledby="cal-agenda-date"><h2 id="cal-agenda-date" aria-live="polite" tabindex="-1"></h2><div data-agenda></div>
-        <button class="button quiet cal-back-to-month" type="button">Back to month</button></section>
+        <button class="button back-control cal-back-to-month" type="button" aria-label="Back to month" title="Back to month">${backIcon}</button></section>
     </div></div>`;
   const grid = ctx.root.querySelector('.cal-grid');
   function drawAgenda() {

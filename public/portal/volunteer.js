@@ -1,5 +1,6 @@
 import { bookingControls, bindBookingControls, dateFormat, dateParts, dayKey, shiftDates } from './shift-ui.js';
 import { renderCalendar } from './calendar.js';
+import { backIcon } from './navigation-ui.js';
 
 const cardCalendar = dateFormat({ day: '2-digit', month: 'short', year: 'numeric', weekday: 'long' });
 const statuses = { confirmed: 'Confirmed', waitlisted: 'Waitlisted', cancelled: 'Cancelled' };
@@ -132,7 +133,7 @@ async function activityDetail(ctx, id) {
     backLabel = 'Back to calendar';
   }
   root.innerHTML = `<div class="v-page v-details">
-    <a href="#${esc(backRoute)}" class="v-back">${backLabel}</a>
+    <a href="#${esc(backRoute)}" class="button back-control v-back" aria-label="${esc(backLabel)}" title="${esc(backLabel)}">${backIcon}</a>
     <header class="v-detail-intro">
     <p class="v-society v-details-society">${esc(activity.society.name)}</p>
     <h1 class="page-heading">${esc(activity.title)}</h1>

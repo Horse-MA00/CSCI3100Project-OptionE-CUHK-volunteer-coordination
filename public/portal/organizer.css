@@ -45,7 +45,27 @@
   align-items: center;
   padding: 1.1rem 1.35rem;
 }
-.org-activities > li > .button { justify-self: start; }
+.org-activity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.button.org-delete { color: var(--red); border-color: var(--red); }
+.button.org-delete:hover { background: #fff3f2; }
+.button.org-delete-confirm { color: #fff; background: var(--red); border-color: var(--red); }
+.button.org-delete-confirm:hover { background: #8c261f; border-color: #8c261f; }
+.org-delete-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+  color: var(--ink);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.org-delete-dialog::backdrop { background: rgb(13 47 75 / 45%); }
+.org-delete-dialog h2 { font-size: 1.4rem; }
+.org-delete-dialog p { margin-bottom: 1.25rem; }
+.org-delete-dialog .org-activity-actions { justify-content: flex-end; }
 .org-activity-info { display: grid; gap: .35rem; }
 .org-activities > li + li, .org-roster-list > li + li { border-top: 1px solid var(--line); }
 .org-activity-link {
@@ -81,7 +101,7 @@
 .org-filter .field, .org-roster-filters .field { flex: 0 1 17rem; max-width: 100%; }
 .org-first-shift { display: grid; gap: .85rem; min-width: 0; margin: .4rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; }
 .org-first-shift legend { padding-inline: .4rem; color: var(--brand-deep); font-weight: 650; }
-.org-registrations-link { margin-top: .9rem; }
+.org-overview-actions { margin-top: .9rem; }
 .org-wrap .field { min-width: 0; }
 .org-wrap .field textarea { resize: vertical; min-height: 5.4rem; }
 .org-time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }

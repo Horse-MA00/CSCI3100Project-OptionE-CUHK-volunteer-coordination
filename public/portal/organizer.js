@@ -81,6 +81,65 @@ function managedSocieties(ctx) {
   return ctx.societies.filter(society => ids.has(String(society.id)));
 }
 
+function deleteButton(ctx, activity) {
+  return `<button type="button" class="button org-delete" data-delete-activity="${ctx.esc(activity.id)}">Delete activity</button>`;
+}
+
+function bindActivityDeletion(ctx, activities) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "org-delete-dialog";
+  dialog.setAttribute("aria-labelledby", "org-delete-title");
+  dialog.setAttribute("aria-describedby", "org-delete-description");
+  dialog.innerHTML = `<h2 id="org-delete-title">Delete activity?</h2>
+    <p id="org-delete-description"></p>${errorSlot}
+    <div class="org-activity-actions">
+      <button type="button" class="button secondary" data-cancel autofocus>Cancel</button>
+      <button type="button" class="button org-delete-confirm" data-confirm>Delete activity</button>
+    </div>`;
+  ctx.root.append(dialog);
+  const cancel = dialog.querySelector("[data-cancel]");
+  const confirm = dialog.querySelector("[data-confirm]");
+  let selected;
+  let pending = false;
+  for (const button of ctx.root.querySelectorAll("[data-delete-activity]")) {
+    button.addEventListener("click", () => {
+      if (!ctx.active() || pending) return;
+      selected = activities.find(activity => String(activity.id) === button.dataset.deleteActivity);
+      if (!selected) return;
+      dialog.querySelector("#org-delete-description").textContent =
+        `Delete “${selected.title}” and all its shifts, registrations and attendance records? This cannot be undone.`;
+      fieldError(dialog, "");
+      dialog.showModal();
+    });
+  }
+  cancel.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", event => {
+    if (pending) event.preventDefault();
+  });
+  confirm.addEventListener("click", async () => {
+    if (!ctx.active() || !selected || pending) return;
+    pending = true;
+    cancel.disabled = confirm.disabled = true;
+    confirm.textContent = "Deleting…";
+    dialog.setAttribute("aria-busy", "true");
+    fieldError(dialog, "");
+    try {
+      await ctx.api(`/api/activities/${selected.id}`, { method: "DELETE" });
+      if (!ctx.active()) return;
+      dialog.close();
+      ctx.notify("Activity deleted.");
+      ctx.go(`manage${societyQuery(ctx)}`);
+    } catch (error) {
+      if (ctx.active()) fieldError(dialog, error.message || "Could not delete this activity. Try again.");
+    } finally {
+      pending = false;
+      cancel.disabled = confirm.disabled = false;
+      confirm.textContent = "Delete activity";
+      dialog.removeAttribute("aria-busy");
+    }
+  });
+}
+
 async function dashboard(ctx, societies) {
   const selected = ctx.query.get("society_id");
   const visible = selected ? societies.filter(society => String(society.id) === selected) : societies;
@@ -121,9 +180,11 @@ async function dashboard(ctx, societies) {
         return `<li><div class="org-activity-info"><a class="org-activity-link" href="${path}${query}">${e(activity.title)}</a>
           <div class="org-activity-stats"><span><strong>${shifts.length}</strong> ${shifts.length === 1 ? "shift" : "shifts"}</span>
           <span><strong>${confirmed}</strong> confirmed</span><span><strong>${waiting}</strong> waiting</span></div></div>
-          <a class="button secondary" href="${path}/registrations${query}">View registrations</a></li>`;
+          <div class="org-activity-actions"><a class="button secondary" href="${path}/registrations${query}">View registrations</a>
+            ${deleteButton(ctx, activity)}</div></li>`;
       }).join("")}</ul>` : '<p class="empty-state">This society has no activities yet.</p>'}</section>`).join("")}
     </div>`;
+  bindActivityDeletion(ctx, groups.flatMap(group => group.activities));
   ctx.root.querySelector(".org-filter")?.addEventListener("submit", event => {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get("society_id");
@@ -375,7 +436,9 @@ async function activityPage(ctx, societies, id, page) {
       <h1 class="page-heading" data-title>${e(activity.title)}</h1>
       <p class="page-intro org-description" data-description ${activity.description ? "" : "hidden"}>${e(activity.description || "")}</p>
     </div>
-    <a class="button secondary org-registrations-link" href="#manage/activity/${e(id)}/registrations${societyQuery(ctx)}">View registrations</a>
+    <div class="org-activity-actions org-overview-actions">
+      <a class="button secondary" href="#manage/activity/${e(id)}/registrations${societyQuery(ctx)}">View registrations</a>
+      ${deleteButton(ctx, activity)}</div>
     <details class="org-disclosure org-activity-edit"><summary>Edit activity</summary>
       <form class="org-form">${activityFields(ctx, activity)}${errorSlot}
         <button class="button secondary" type="submit">Save activity</button></form></details></div>
@@ -386,10 +449,12 @@ async function activityPage(ctx, societies, id, page) {
       <p class="empty-state" data-no-shifts>Add the first shift to open this activity for registration.</p>
       <ul class="org-shift-list" data-shifts></ul></section></div>`;
   const root = ctx.root;
+  bindActivityDeletion(ctx, [activity]);
   const edit = root.querySelector(".org-activity-edit");
   bindForm(ctx, edit.querySelector("form"), async data => {
     const result = await ctx.api(path, { method: "PATCH", body: Object.fromEntries(data) });
     if (!ctx.active()) return;
+    activity.title = result.activity.title;
     root.querySelector("[data-title]").textContent = result.activity.title;
     const description = root.querySelector("[data-description]");
     description.textContent = result.activity.description;

@@ -20,7 +20,7 @@ module Api
     end
 
     def index
-      shift = Shift.includes(:activity).find(params[:shift_id])
+      shift = Shift.eager_load(:activity).find(params[:shift_id])
       return unless require_organizer(shift.activity.society_id)
 
       registrations = shift.registrations.preload(:user).order(:queued_at, :id)
@@ -32,7 +32,7 @@ module Api
     end
 
     def attendance
-      registration = Registration.includes(shift: :activity).find(params[:id])
+      registration = Registration.eager_load(shift: :activity).find(params[:id])
       return unless require_organizer(registration.shift.activity.society_id)
 
       fields = input_fields(:registration, :attendance)
@@ -46,7 +46,7 @@ module Api
     end
 
     def mine
-      registrations = Registration.where(user_id: current_user.id).preload(shift: { activity: :society })
+      registrations = Registration.where(user_id: current_user.id).eager_load(shift: { activity: :society })
                                   .order(updated_at: :desc, id: :desc)
       render json: {
         registrations: registrations.map do |registration|
@@ -57,7 +57,7 @@ module Api
 
     def schedule
       shifts = Shift.joins(:registrations).where(registrations: { user_id: current_user.id, status: "confirmed" })
-                   .preload(activity: :society).order(:starts_at, :id)
+                   .eager_load(activity: :society).order(:starts_at, :id)
       render json: { shifts: shifts.map { |shift| schedule_shift_json(shift) } }
     end
   end

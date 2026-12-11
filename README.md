@@ -26,9 +26,11 @@ Complete the pending entries before submission and keep the deployed application
 | --- | --- |
 | Volunteer | Sign up/sign in; filter activities by society and Hong Kong date; view shifts and availability; register or join a waiting list; cancel; inspect registration status, attendance and a personal schedule. |
 | Volunteer calendar | A monthly view combines personal confirmed/waitlisted shifts with upcoming opportunities that do not clash with confirmed bookings. It includes a daily agenda, overnight shifts and mobile keyboard/focus navigation. |
-| Society organizer | Manage activities for authorized societies; publish an activity with its first shift; edit activity details; add/edit shifts and capacity; search/filter registrations; inspect volunteer details and mark attendance. |
+| Society organizer | Manage activities for authorized societies; publish an activity with its first shift; edit or delete activities; add/edit shifts and capacity; search/filter registrations; inspect volunteer details and mark attendance. |
 
 Both roles use the same desktop sidebar and responsive mobile navigation. Return controls use a shared left-arrow icon with accessible destination labels; links preserve the relevant society filter, schedule status or calendar date.
+
+Organizers can choose **Delete activity** from their management list or an activity's detail page. A confirmation names the activity and explains that its shifts, registrations and attendance records will also be permanently removed. Cancel or Escape leaves the activity unchanged. Only organizers of the owning society can delete it. Deletion is atomic and rechecks affected volunteers' other waiting lists in signup order when confirmed bookings are released. Other users must refresh their view to see the change.
 
 The browser uses native JavaScript modules and CSS in `public/portal/`. Rails serves the HTML entry point and JSON API. Controllers in `app/controllers/api/` enforce authentication and society permissions and expose the calendar query; services in `app/services/` implement booking, capacity and attendance rules; Active Record models persist data in MySQL. No frontend build step is required.
 
@@ -150,6 +152,8 @@ docker compose run --rm web bin/rails db:seed
 
 Seeding is repeatable: it does not reset existing passwords, activity edits, shift dates, cancellations or attendance. It does not roll old dates forward. Use a separate Compose project for a fresh dated demo, or publish new future shifts through an organizer account. A pre-existing conflicting booking takes precedence over a sample signup.
 
+Re-running the seed can recreate deleted sample activities. Use a newly published activity when demonstrating deletion without changing the seeded walkthrough.
+
 The seed skips the test environment, where the automated suites create their own fixtures. Production seeding requires explicit `ENABLE_DEMO_SEEDS=1`; the same flag enables the demo account chooser outside development. Use these known demo credentials only for the fictional course demonstration.
 
 ## Manual demonstration workflow
@@ -177,7 +181,7 @@ Use the previous/next month controls or **Today** to navigate. When a day has ke
 - A society owns activities, and an activity owns shifts. Memberships grant organizer access to a specific society. Public signup creates a volunteer and cannot grant organizer permissions.
 - A volunteer cannot hold overlapping confirmed shifts across societies. Adjacent shifts are permitted. Full shifts create a FIFO waiting list; cancellation and capacity increases promote eligible applicants in queue order. Applicants with new conflicts are skipped until eligible again.
 - Capacity cannot be reduced below the confirmed count. Shift times can be changed only while there are no active registrations. Only the owning society's organizer may read its rosters or change confirmed participants' attendance.
-- One InnoDB locking row serializes booking and capacity mutations. This favors correctness for a course-sized service over high write throughput; it is not a production-scale scheduling architecture.
+- One InnoDB locking row serializes booking, capacity and activity deletion mutations. This favors correctness for a course-sized service over high write throughput; it is not a production-scale scheduling architecture.
 - The application uses refresh-on-action data loading, not live push updates. Another user's changes become visible when a view is reopened or refreshed.
 - There is no CUHK SSO, email verification, password reset, notification delivery or administrative society/organizer onboarding interface. Demo organizer memberships are provisioned by the seed.
 - There is no configurable booking/cancellation deadline policy or server-side start-time cutoff. The calendar filters future opportunities, but the activity/API workflow should not be treated as a production booking-deadline system.
@@ -206,23 +210,23 @@ npm --prefix test/browser ci
 npm --prefix test/browser test
 ```
 
-The Playwright runner creates its own two organizers and volunteer accounts, starts an isolated Compose project on `127.0.0.1:3101`, and removes that temporary test stack on exit. Its MySQL data is held in temporary storage; the normal port-3100 database is preserved. It covers authentication, publishing, activity editing, capacity, registration search, FIFO promotion, conflicting bookings, attendance, society isolation, mobile layout and Hong Kong calendar boundaries.
+The Playwright runner creates its own two organizers and volunteer accounts, starts an isolated Compose project on `127.0.0.1:3101`, and removes that temporary test stack on exit. Its MySQL data is held in temporary storage; the normal port-3100 database is preserved. It covers authentication, publishing, activity editing, capacity, registration search, FIFO promotion, conflicting bookings, attendance, society isolation, mobile layout and Hong Kong calendar boundaries. Activity deletion checks include Cancel/Escape, focus restoration, a recoverable server error, mobile confirmation, both deletion entry points and removal from volunteer schedules.
 
 The calendar journey also observes actual network requests: discovery, management and publishing must request the society list, while volunteer details, schedules and calendars must not. It exercises this behavior through booking/cancellation refreshes, month changes and a page reload.
 
 ### Verification record
 
-Verification took place on **11 December 2026 (HKT)**. A fresh local clone passed startup, demo repeatability and HTTP smoke checks. After the reviewed cleanup, the same isolated clone passed the full backend and browser suites again. Performance and cleanup changes were subsequently grouped into the authentication and UI commits. The consolidated checkout passed all existing backend tests again. The subsequent deployment change only authorizes the Railway public hostname and was checked with inline requests without adding a test file. Browser results below apply to the unchanged frontend from the cleanup run. Use the final reviewed HEAD for submission.
+Verification took place on **11 December 2026 (HKT)**. A fresh local clone passed startup, demo repeatability and HTTP smoke checks. After the reviewed cleanup, the same isolated clone passed the full backend and browser suites again. The later Railway hostname change was checked with inline requests without adding a test file. The activity-deletion feature was then checked locally with the full backend suite and both browser journeys; deletion cases were added to existing test files. The initial clone/seed results below describe the earlier clean installation, while the test totals describe the activity-deletion version. Use the final reviewed and published HEAD for submission.
 
 | Check | Observed result |
 | --- | --- |
 | Initial fresh clone and startup | Cloned the local candidate into a new directory with no copied `.env`, project dependency directory or existing database. With Docker running, `bin/setup` created the credentials and database, seeded the demo and reached a healthy web service on port 3102 in a separate Compose project. |
 | Initial demo data and repeatability | 2 societies, 8 users, 10 activities, 26 future shifts and 38 registrations. Re-running the seed preserved every existing user, society, membership, activity, shift and registration row. |
 | Initial HTTP smoke check | Portal assets loaded; all four main demo accounts signed in; both volunteer calendars showed confirmed, waitlisted, open and waitlist-only states; each organizer could read its own roster and received HTTP 403 for the other society. Missing CSRF tokens and wrong passwords were rejected. |
-| RSpec | **35 examples, 0 failures**, including six seed examples. Re-run successfully after consolidating commits and removing the optional deployment test file. |
+| RSpec | **40 examples, 0 failures**, including six seed examples and deletion checks for permissions, CSRF, cascading cleanup, FIFO promotion and stale requests. |
 | Cucumber | **2 scenarios and 15 steps passed**. |
-| Application Ruby coverage | **96.62% (372/385 relevant lines)** in the consolidated checkout. The host configuration is outside this application-only coverage scope. This is not frontend or whole-repository coverage. |
-| Browser | **2/2 Playwright journeys passed** using Chrome 158 and Playwright 1.62.1, including desktop/mobile flows, calendar behavior, publication, permissions, bookings, FIFO promotion and attendance. |
+| Application Ruby coverage | **96.79% (392/405 relevant lines)** for the activity-deletion version. The host configuration is outside this application-only coverage scope. This is not frontend or whole-repository coverage. |
+| Browser | **2/2 Playwright journeys passed** using Chrome 158 and Playwright 1.62.1, including desktop/mobile flows, calendar behavior, publication, permissions, bookings, FIFO promotion, attendance and activity deletion. |
 | Society-list requests | The browser regression observed requests on discovery, management and publishing, with none on the exercised volunteer detail, schedule or calendar routes, including booking refreshes, month changes and reloading. |
 | Browser Compose configuration | The complete merged configuration is identical after removing the duplicate health-check command from the test override; the base health check and test-specific timings are retained. |
 
@@ -261,6 +265,7 @@ The website and API share a Rails cookie session. Obtain a CSRF token from `GET 
 | `GET /api/activities/:id` | Activity details and shifts |
 | `POST /api/activities` | Organizer creates an activity; optional `initial_shift` publishes both atomically |
 | `PATCH /api/activities/:id` | Organizer updates title/description |
+| `DELETE /api/activities/:id` | Owning organizer permanently deletes the activity, its shifts and all registrations/attendance; affected waiting lists are reconsidered |
 | `POST /api/activities/:id/shifts` | Organizer adds a shift |
 | `PATCH /api/shifts/:id` | Organizer updates times/capacity |
 | `POST /api/shifts/:id/registration`, `DELETE /api/shifts/:id/registration` | Register/waitlist or cancel |

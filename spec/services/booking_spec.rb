@@ -62,6 +62,48 @@ RSpec.describe Booking, type: :model do
     expect(candidate.reload.status).to eq("confirmed")
   end
 
+  it "revisits other activities' queues in signup order when deleting conflicting confirmed bookings" do
+    register(alice)
+    first = register(ben)
+    second = register(cara)
+    later_queue = create_shift(create_activity(create_society), starts_at: shift.starts_at)
+    register(create_user, later_queue)
+    later_first = register(ben, later_queue)
+    later_second = register(cara, later_queue)
+    conflicting_activity = create_activity(create_society)
+    conflicting = create_shift(conflicting_activity, starts_at: shift.starts_at, capacity: 2)
+    register(ben, conflicting)
+    register(cara, conflicting)
+    cancel(alice)
+    holder = later_queue.registrations.confirmed.first.user
+    cancel(holder, later_queue)
+    expect([first.reload.status, second.reload.status, later_first.reload.status, later_second.reload.status])
+      .to eq(%w[waitlisted waitlisted waitlisted waitlisted])
+
+    ActivityDeletion.call!(activity: conflicting_activity)
+
+    expect([first.reload.status, second.reload.status]).to eq(%w[confirmed waitlisted])
+    expect([later_first.reload.status, later_second.reload.status]).to eq(%w[waitlisted confirmed])
+    expect([first.queued_at, later_second.queued_at]).to eq([nil, nil])
+    expect(Registration.where(shift_id: conflicting.id)).to be_empty
+  end
+
+  it "rejects stale booking, capacity and attendance requests after their activity is deleted" do
+    registration = register(alice)
+    organizer = create_user("Organizer")
+    make_organizer(organizer, society)
+
+    ActivityDeletion.call!(activity: activity)
+
+    expect { register(ben) }.to raise_error(ActiveRecord::RecordNotFound)
+    expect { cancel(alice) }.to raise_error(ActiveRecord::RecordNotFound)
+    expect { ShiftManagement.update!(shift: shift, attributes: {capacity: 3}) }
+      .to raise_error(ActiveRecord::RecordNotFound)
+    expect { Attendance.mark!(organizer: organizer, registration: registration, attendance: "present") }
+      .to raise_error(ActiveRecord::RecordNotFound)
+    expect(Registration.where(shift_id: shift.id)).to be_empty
+  end
+
   it "keeps repeat requests idempotent and places a returning volunteer at the back" do
     confirmed = register(alice)
     first = register(ben)

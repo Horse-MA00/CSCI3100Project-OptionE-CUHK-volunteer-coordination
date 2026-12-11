@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     post "signup", to: "users#create"
 
     resources :societies, only: :index
-    resources :activities, only: %i[index show create update] do
+    resources :activities, only: %i[index show create update destroy] do
       resources :shifts, only: :create
       get :registrations, to: "registrations#for_activity"
     end

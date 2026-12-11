@@ -211,6 +211,59 @@ test('real browser journey across two societies and three independent volunteers
       await ben.getByRole('heading', { name: 'My schedule', exact: true }).waitFor();
       await assertMobileWidth(ben);
     });
+    await step('Cancel deletion by keyboard and show a recoverable deletion error without losing the activity', async () => {
+      await go(manager, `manage/activity/${activityId}`);
+      const opener = button(manager, 'Delete activity');
+      await opener.click();
+      const dialog = manager.getByRole('dialog', { name: 'Delete activity?', exact: true });
+      await dialog.waitFor();
+      assert.match(await dialog.textContent(), new RegExp(title));
+      assert.match(await dialog.textContent(), /shifts, registrations and attendance records/);
+      assert.equal(await button(dialog, 'Cancel').evaluate(node => node === document.activeElement), true);
+      await manager.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.equal(await opener.evaluate(node => node === document.activeElement), true);
+      const endpoint = `**/api/activities/${activityId}`;
+      await manager.route(endpoint, route => route.request().method() === 'DELETE'
+        ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Please try again.' }) })
+        : route.continue());
+      await opener.click();
+      await button(dialog, 'Delete activity').click();
+      await dialog.getByRole('alert').filter({ hasText: 'Please try again.' }).waitFor();
+      assert.equal(await button(dialog, 'Delete activity').isEnabled(), true);
+      await button(dialog, 'Cancel').click();
+      await dialog.waitFor({ state: 'hidden' });
+      await manager.unroute(endpoint);
+      await manager.getByRole('heading', { name: title, exact: true }).waitFor();
+    });
+    await step('Delete a populated activity from the mobile dashboard and remove it from volunteer schedules', async () => {
+      await manager.setViewportSize({ width: 390, height: 844 });
+      await go(manager, 'manage');
+      const row = manager.getByRole('listitem').filter({ has: manager.getByRole('link', { name: title, exact: true }) });
+      await button(row, 'Delete activity').click();
+      const dialog = manager.getByRole('dialog', { name: 'Delete activity?', exact: true });
+      await dialog.waitFor();
+      await assertMobileWidth(manager);
+      const bounds = await dialog.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390, 'Confirmation fits the mobile viewport');
+      await button(dialog, 'Delete activity').click();
+      await text(manager, 'Activity deleted.').waitFor();
+      await row.waitFor({ state: 'hidden' });
+      await manager.getByRole('heading', { name: 'Manage activities', exact: true }).waitFor();
+      for (const volunteer of [alice, ben, cara]) {
+        await go(volunteer, 'schedule');
+        await volunteer.reload();
+        await volunteer.getByRole('heading', { name: 'No registrations yet', exact: true }).waitFor();
+        assert.equal(await volunteer.getByRole('link', { name: title, exact: true }).count(), 0);
+      }
+      await go(otherManager, `manage/activity/${otherId}`);
+      await otherManager.getByRole('heading', { name: otherTitle, exact: true }).waitFor();
+      await button(otherManager, 'Delete activity').click();
+      await button(otherManager.getByRole('dialog'), 'Delete activity').click();
+      await text(otherManager, 'Activity deleted.').waitFor();
+      await otherManager.getByRole('heading', { name: 'Manage activities', exact: true }).waitFor();
+      assert.equal(await otherManager.getByRole('link', { name: otherTitle, exact: true }).count(), 0);
+    });
     assert.deepEqual(errors, [], 'Page JavaScript errors');
   } catch (failure) {
     for (const page of pages) {

@@ -4,12 +4,15 @@ module Api
       activity = Activity.find(params[:activity_id])
       return unless require_organizer(activity.society_id)
 
-      shift = activity.shifts.create!(shift_attributes(complete: true))
+      attributes = shift_attributes(complete: true)
+      shift = BookingLock.synchronize do
+        Activity.lock.find(activity.id).shifts.create!(attributes)
+      end
       render json: { shift: shift_json(shift) }, status: :created
     end
 
     def update
-      shift = Shift.includes(:activity).find(params[:id])
+      shift = Shift.eager_load(:activity).find(params[:id])
       return unless require_organizer(shift.activity.society_id)
 
       updated = ShiftManagement.update!(shift: shift, attributes: shift_attributes)

@@ -113,6 +113,87 @@ RSpec.describe "Volunteer coordination API", type: :request do
     expect(response.status).to eq(422)
   end
 
+  it "protects activity deletion from guests, volunteers, ordinary members and other societies' organizers" do
+    shift = create_shift(activity)
+    registration = Booking.register!(user: volunteer, shift: shift)
+    path = "/api/activities/#{activity.id}"
+    delete path, as: :json
+    expect(response).to have_http_status(:unauthorized)
+
+    sign_in(volunteer)
+    delete path, as: :json
+    expect(response).to have_http_status(:forbidden)
+    Membership.create!(user: volunteer, society: society, role: "member")
+    delete path, as: :json
+    expect(response).to have_http_status(:forbidden)
+
+    make_organizer(organizer, other_society)
+    Membership.create!(user: organizer, society: society, role: "member")
+    sign_in(organizer)
+    delete path, params: {society_id: other_society.id}, as: :json
+    expect(response).to have_http_status(:forbidden)
+    expect(activity.reload).to be_present
+    expect(shift.reload).to be_present
+    expect(registration.reload.status).to eq("confirmed")
+  end
+
+  it "lets an organizer delete an activity with all its shifts, registrations and attendance" do
+    make_organizer(organizer, society)
+    sign_in(organizer)
+    early = create_shift(activity)
+    late = create_shift(activity, starts_at: early.ends_at)
+    confirmed = Booking.register!(user: volunteer, shift: early)
+    Attendance.mark!(organizer: organizer, registration: confirmed, attendance: "present")
+    Booking.register!(user: create_user, shift: early)
+    cancelled = Booking.register!(user: create_user, shift: late)
+    Booking.cancel!(user: cancelled.user, shift: late)
+    Booking.register!(user: volunteer, shift: late)
+    other = create_activity(society, "Keep this activity")
+    other_shift = create_shift(other, starts_at: late.ends_at)
+    other_registration = Booking.register!(user: volunteer, shift: other_shift)
+    foreign = create_activity(other_society)
+    user_count = User.count
+    membership_count = Membership.count
+
+    expect {
+      delete "/api/activities/#{activity.id}", as: :json
+    }.to change(Activity, :count).by(-1)
+      .and change(Shift, :count).by(-2)
+      .and change(Registration, :count).by(-4)
+    expect(response).to have_http_status(:ok)
+    expect(json).to eq("message" => "Activity deleted.")
+    expect(Activity.where(id: [other.id, foreign.id]).count).to eq(2)
+    expect(other_registration.reload.status).to eq("confirmed")
+    expect([User.count, Membership.count]).to eq([user_count, membership_count])
+
+    delete "/api/activities/#{activity.id}", as: :json
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "requires a valid session CSRF token before deleting an activity" do
+    make_organizer(organizer, society)
+    original = ApplicationController.allow_forgery_protection
+    ApplicationController.allow_forgery_protection = true
+    begin
+      get "/api/session"
+      token = json.fetch("csrf_token")
+      post "/api/session", params: {email: organizer.email, password: SampleRecords::TEST_PASSWORD},
+        headers: {"X-CSRF-Token" => token}, as: :json
+      expect(response).to have_http_status(:ok)
+      fresh = json.fetch("csrf_token")
+      path = "/api/activities/#{activity.id}"
+
+      delete path, as: :json
+      expect(response.status).to eq(422)
+      expect(Activity.exists?(activity.id)).to be(true)
+      delete path, headers: {"X-CSRF-Token" => fresh}, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(Activity.exists?(activity.id)).to be(false)
+    ensure
+      ApplicationController.allow_forgery_protection = original
+    end
+  end
+
   it "finds overnight shifts on both Hong Kong days and excludes the day a shift ends at midnight" do
     sign_in(volunteer)
     midnight = Time.zone.local(2027, 2, 10)

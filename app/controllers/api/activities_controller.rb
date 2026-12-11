@@ -45,8 +45,19 @@ module Api
       fields = input_fields(:activity, :title, :description)
       raise ActionController::BadRequest, "Provide title or description." if fields.empty?
 
-      activity.update!(activity_attributes(fields))
+      attributes = activity_attributes(fields)
+      activity = BookingLock.synchronize do
+        Activity.lock.find(activity.id).tap { |record| record.update!(attributes) }
+      end
       render json: { activity: activities_json([activity]).first }
+    end
+
+    def destroy
+      activity = Activity.find(params[:id])
+      return unless require_organizer(activity.society_id)
+
+      ActivityDeletion.call!(activity: activity)
+      render json: { message: "Activity deleted." }
     end
 
     private

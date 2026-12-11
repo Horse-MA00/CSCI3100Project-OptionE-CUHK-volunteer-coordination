@@ -33,7 +33,7 @@ class Booking
       released_time = registration.status == "confirmed"
       registration.update!(status: "cancelled", queued_at: nil, attendance: "unmarked")
       promote_waiting!(shift)
-      revisit_waitlists!(user) if released_time
+      revisit_waitlists!(user.id) if released_time
       registration
     end
   end
@@ -64,14 +64,14 @@ class Booking
   end
   private_class_method :overlaps_confirmed_shift?
 
-  # Releasing a confirmed time slot can restore eligibility elsewhere. Process
-  # those queues in the volunteer's original signup order; each still promotes
-  # its own first eligible applicant, checking against every earlier promotion.
-  def self.revisit_waitlists!(user)
-    shift_ids = Registration.where(user_id: user.id).waiting_list.lock.pluck(:shift_id)
+  # Called within BookingLock.synchronize after cancellation or activity deletion.
+  # Releasing confirmed times can restore eligibility elsewhere. Visit queues in
+  # original signup order; each promotes its own first eligible applicant while
+  # checking for conflicts with every earlier promotion.
+  def self.revisit_waitlists!(user_ids)
+    shift_ids = Registration.where(user_id: user_ids).waiting_list.lock.pluck(:shift_id).uniq
     shift_ids.each { |shift_id| promote_waiting!(Shift.lock.find(shift_id)) }
   end
-  private_class_method :revisit_waitlists!
 
   # Rejoining a queue takes a new place even when the clock repeats and the
   # reused registration has a lower ID than somebody already in the queue.

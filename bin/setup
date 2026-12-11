@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/.."
+docker compose version >/dev/null
+
+if [ ! -e .env ] && [ -z "${MYSQL_PASSWORD:-}" ]; then
+  # Generate a local database credential without overwriting an existing setup.
+  database_password=$(openssl rand -hex 32)
+  (umask 077; set -C; printf 'MYSQL_PASSWORD=%s\n' "$database_password" > .env)
+  unset database_password
+  printf '%s\n' 'Created .env with a random local database password.'
+fi
+
+docker compose build web
+docker compose run --rm -T web bin/rails db:prepare
+docker compose run --rm -T web bin/rails db:seed
+docker compose up -d --wait web
+web_address=$(docker compose port web 3000)
+printf 'Shiftboard is ready at http://%s/\n' "$web_address"

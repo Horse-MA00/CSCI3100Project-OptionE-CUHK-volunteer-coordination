@@ -14,7 +14,7 @@ Shiftboard is a CSCI 3100 course project for coordinating volunteer shifts acros
 | --- | --- |
 | Repository | [Horse-MA00/CSCI3100Project-OptionE-CUHK-volunteer-coordination](https://github.com/Horse-MA00/CSCI3100Project-OptionE-CUHK-volunteer-coordination) — private; the group must grant the TA access. |
 | Source version | Published on `main`. Obtain the exact reviewed submission SHA with `git rev-parse HEAD` and submit that value. |
-| Deployed application | **Pending deployment.** `localhost:3100` is the local review site, not a public deployment URL. |
+| Deployed application | [Shiftboard on Railway](https://csci3100project-optione-cuhk-volunteer-coordinat-production.up.railway.app/) — use the demo accounts listed below. |
 | 2–3 minute demonstration video | **Pending recording and an accessible video link/upload.** |
 | Final candidate CI run | [Backend runs on main](https://github.com/Horse-MA00/CSCI3100Project-OptionE-CUHK-volunteer-coordination/actions/workflows/backend.yml?query=branch%3Amain). Open the run whose head SHA matches the submitted commit; its summary and `backend-coverage` artifact provide the CI evidence. The badge above reflects the latest workflow status. |
 
@@ -90,6 +90,8 @@ bin/setup
 Open `http://localhost:3102/` for that instance and keep these environment variables set when running its later Compose commands. An existing browser tab may cache CSS or JavaScript; use a hard reload after source changes (Safari on macOS: Command–Option–R).
 
 ## Production deployment
+
+The live course demonstration is available at [Shiftboard on Railway](https://csci3100project-optione-cuhk-volunteer-coordinat-production.up.railway.app/). Sign in with the volunteer or society organizer credentials in [Demo seed and accounts](#demo-seed-and-accounts).
 
 Create a Docker web service from this repository using the root `Dockerfile`. The server binds to `0.0.0.0`; use the port shown in its startup logs for the public domain's target port. The Docker service runs the image, not `compose.yaml`, so provision a separate reachable MySQL 8.4 database with persistent storage and a database named `volunteer_production`.
 
@@ -179,7 +181,7 @@ Use the previous/next month controls or **Today** to navigate. When a day has ke
 - The application uses refresh-on-action data loading, not live push updates. Another user's changes become visible when a view is reopened or refreshed.
 - There is no CUHK SSO, email verification, password reset, notification delivery or administrative society/organizer onboarding interface. Demo organizer memberships are provisioned by the seed.
 - There is no configurable booking/cancellation deadline policy or server-side start-time cutoff. The calendar filters future opportunities, but the activity/API workflow should not be treated as a production booking-deadline system.
-- The supplied Compose setup is for local development. Public deployment, hosting maintenance and a submitted video are separate pending deliverables. Production requires persistent MySQL storage, HTTPS, an application secret and explicit host configuration; known demo credentials must remain confined to the course demonstration.
+- The supplied Compose setup is for local development. The public course demonstration is hosted on Railway; the group must keep it available through grading and submit the demonstration video separately. Production requires persistent MySQL storage, HTTPS, an application secret and explicit host configuration; known demo credentials must remain confined to the course demonstration.
 
 ## Automated tests, coverage and CI
 

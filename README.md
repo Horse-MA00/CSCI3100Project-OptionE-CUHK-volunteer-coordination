@@ -89,21 +89,21 @@ bin/setup
 
 Open `http://localhost:3102/` for that instance and keep these environment variables set when running its later Compose commands. An existing browser tab may cache CSS or JavaScript; use a hard reload after source changes (Safari on macOS: Command–Option–R).
 
-## Deploy on Render
+## Production deployment
 
-Create a Docker web service from this repository using the root `Dockerfile`. The image binds to `0.0.0.0:3000`; Render can detect that port. The Docker service runs the image, not `compose.yaml`, so provision a separate reachable MySQL 8.4 database with persistent storage and a database named `volunteer_production`.
+Create a Docker web service from this repository using the root `Dockerfile`. The server binds to `0.0.0.0`; use the port shown in its startup logs for the public domain's target port. The Docker service runs the image, not `compose.yaml`, so provision a separate reachable MySQL 8.4 database with persistent storage and a database named `volunteer_production`.
 
 Configure these environment variables on the web service before starting production:
 
 | Variable | Value |
 | --- | --- |
 | `RAILS_ENV` | `production`; the Dockerfile deliberately leaves the environment selectable for local development and testing. |
-| `SECRET_KEY_BASE` | A stable secret generated with `bundle exec rails secret`; store it in Render, never in Git. |
+| `SECRET_KEY_BASE` | A stable secret generated with `bundle exec rails secret`; store it in the deployment platform's environment variables, never in Git. |
 | `MYSQL_HOST`, `MYSQL_PORT` | The reachable MySQL hostname and port, normally `3306`. The local Compose hostname `db` only works inside its local Docker network. |
 | `MYSQL_USER`, `MYSQL_PASSWORD` | Credentials with access to `volunteer_production`. |
 | `ENABLE_DEMO_SEEDS` | `1` only for this fictional course demonstration, when running its seed. |
 
-Render automatically supplies `RENDER_EXTERNAL_HOSTNAME`. The application allows that exact hostname in Rails HostAuthorization, while retaining the local development defaults. Do not include `https://` in a hostname, disable host checks, or allow every `onrender.com` subdomain. A custom domain would need its own explicit allowlist entry. See [Render environment variables](https://render.com/docs/environment-variables) and [Rails HostAuthorization](https://guides.rubyonrails.org/configuring.html#actiondispatch-hostauthorization).
+Railway supplies `RAILWAY_PUBLIC_DOMAIN` when a public domain is configured. The application allows that exact hostname in Rails HostAuthorization, while retaining the local development defaults. Additional domains require explicit allowlist entries. See [Railway environment variables](https://docs.railway.com/variables/reference) and [Rails HostAuthorization](https://guides.rubyonrails.org/configuring.html#actiondispatch-hostauthorization).
 
 After provisioning the database, run these commands in a deployment environment with the same production variables and database access:
 
@@ -210,7 +210,7 @@ The calendar journey also observes actual network requests: discovery, managemen
 
 ### Verification record
 
-Verification took place on **11 December 2026 (HKT)**. A fresh local clone passed startup, demo repeatability and HTTP smoke checks. After the reviewed cleanup, the same isolated clone passed the full backend and browser suites again. Performance and cleanup changes were subsequently grouped into the authentication and UI commits. The Render deployment fix retains only the hostname configuration; its optional deployment test file was removed. The consolidated checkout passed all existing backend tests again, and its runtime files match the previously verified version byte-for-byte. Browser results below apply to the unchanged frontend from the cleanup run. Use the final reviewed HEAD for submission.
+Verification took place on **11 December 2026 (HKT)**. A fresh local clone passed startup, demo repeatability and HTTP smoke checks. After the reviewed cleanup, the same isolated clone passed the full backend and browser suites again. Performance and cleanup changes were subsequently grouped into the authentication and UI commits. The consolidated checkout passed all existing backend tests again. The subsequent deployment change only authorizes the Railway public hostname and was checked with inline requests without adding a test file. Browser results below apply to the unchanged frontend from the cleanup run. Use the final reviewed HEAD for submission.
 
 | Check | Observed result |
 | --- | --- |

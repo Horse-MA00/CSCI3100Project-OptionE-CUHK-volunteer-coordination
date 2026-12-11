@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/portal/organizer.css">
   <script type="module" src="/portal/app.js"></script>
 </head>
-<body>
+<body data-demo-accounts="<%= Rails.env.development? || ENV['ENABLE_DEMO_SEEDS'] == '1' %>">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="masthead">
     <a class="brand" href="#signin" aria-label="Shiftboard home">

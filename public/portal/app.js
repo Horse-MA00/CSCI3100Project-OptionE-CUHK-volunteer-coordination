@@ -108,9 +108,17 @@ function updateNavigation(section) {
   };
 }
 
+const demos = [
+  ["Volunteer A", "Alex Demo", "volunteer.a"],
+  ["Volunteer B", "Blair Demo", "volunteer.b"],
+  ["Arts organizer", "Harbour Arts Society", "arts.organizer"],
+  ["Garden organizer", "Campus Garden Society", "garden.organizer"]
+];
+
 function renderAuth(root, signup) {
   const title = signup ? "Create account" : "Sign in";
-  root.className = "auth-layout";
+  const showDemo = !signup && document.body.dataset.demoAccounts === "true";
+  root.className = showDemo ? "auth-layout" : "auth-layout auth-single";
   root.innerHTML = `
     <section class="auth-panel">
       <h1>${title}</h1>
@@ -124,19 +132,19 @@ function renderAuth(root, signup) {
         <button class="button primary auth-submit" type="submit">${title}</button>
       </form>
       <p class="switch-auth">${signup ? 'Already have an account? <a href="#signin">Sign in</a>' : 'New to Shiftboard? <a href="#signup">Create account</a>'}</p>
-    </section>`;
+    </section>
+    ${showDemo ? '<section class="demos" aria-labelledby="demo-heading"><h2 id="demo-heading">Try a demo account</h2><p class="demo-intro">Choose a role to sign in with sample data.</p><div class="demo-grid">' + demos.map(([role, name], i) =>
+        '<button class="demo-choice" type="button" data-demo="' + i + '"><strong>' + role + '</strong><span>' + name + '</span><i aria-hidden="true">↗</i></button>').join("") + '</div></section>' : ""}`;
   const form = root.querySelector("form");
-  const button = form.querySelector("button[type=submit]");
-  const errorBox = form.querySelector(".form-error");
   let pending = false;
-  form.onsubmit = async event => {
-    event.preventDefault();
+  const submit = async (payload, button) => {
     if (pending) return;
     pending = true;
+    const errorBox = form.querySelector(".form-error");
     errorBox.hidden = true;
-    button.disabled = true;
-    button.textContent = signup ? "Creating account…" : "Signing in…";
-    const payload = Object.fromEntries(new FormData(form));
+    root.querySelectorAll("button").forEach(b => b.disabled = true);
+    const text = button.textContent;
+    if (button.type === "submit") button.textContent = signup ? "Creating account…" : "Signing in…";
     try {
       setSession(await api(signup ? "/api/signup" : "/api/session", { method: "POST", body: payload }));
       clearTimeout(noticeTimer);
@@ -151,10 +159,17 @@ function renderAuth(root, signup) {
       errorBox.hidden = false;
     } finally {
       pending = false;
-      button.textContent = title;
-      button.disabled = false;
+      if (button.type === "submit") button.textContent = text;
+      root.querySelectorAll("button").forEach(b => b.disabled = false);
     }
   };
+  form.onsubmit = event => {
+    event.preventDefault();
+    submit(Object.fromEntries(new FormData(form)), form.querySelector("button"));
+  };
+  for (const button of root.querySelectorAll("[data-demo]")) {
+    button.onclick = () => submit({ email: demos[Number(button.dataset.demo)][2] + "@example.test", password: "VolunteerDemo27!" }, button);
+  }
 }
 
 async function renderPage() {
